@@ -10,7 +10,7 @@ Complete cloud network address plan, route tables, verification output, and arch
 | `network-plan.json` | Complete network plan (`10.4.0.0/14` aggregate, 4 VPCs, 12 tier blocks, 27 subnets, 15 route tables) |
 | `ADDRESS-PLAN.md` | Full address table, free space in `prod` for zone `d`, 3-year growth table, and third-region block |
 | `network-diagram.svg` | Architecture diagram showing both regions, 4 VPCs, zones, tiers, and all 5 gateway/link types |
-| `capacity.csv`, `existing-networks.csv`, `required-flows.csv`, `tools/` | Original kit files (unchanged) for reproducible checking |
+| `capacity.csv`, `existing-networks.csv`, `required-flows.csv`, `tools/`, `NETWORK-REQUIREMENTS.md`, `START-HERE.md`, `existing-networks-normalised.template.csv`, `network-plan.template.json` | Original kit files (unchanged) for reproducible checking |
 
 ## Design Highlights
 
@@ -28,7 +28,9 @@ Complete cloud network address plan, route tables, verification output, and arch
   - `peer-prod-dr` routes **only** between `prod` data (`10.4.32.0/24`) and `dr` data (`10.5.32.0/24`).
   - `pcx-payments` is reachable **only** from `prod-app-*` to `10.100.0.0/14` (`EX05`).
   - `staging` has **no route** to `prod`, `dr`, or `EX05`.
+## Architecture Diagram
 
+![Jharokha VPC Network Diagram](network-diagram.svg)
 ## Checker Command & Output
 
 ```bash
@@ -89,7 +91,7 @@ Using `10.0.0.0/14` would cause overlapping routes between the office network an
 
 ### 2. How were the `address_block` values of `EX07`, `EX11`, and `EX15` converted into CIDR form?
 - **`EX07` (`10.64.17.9/12` → `10.64.0.0/12`):** A `/12` mask (`255.240.0.0`) aligns on multiples of 16 in the second octet (`64` is divisible by 16), so zeroing the host bits `.17.9` yields the proper network address `10.64.0.0/12`.
-- **`EX11` (`10.50.0.0 - 10.50.5.255` → `10.50.0.0/22 10.50.4.0/23`):** Six `/24` blocks cannot fit in a single power-of-two CIDR block, so the range splits into two maximal aligned blocks: `10.50.0.0/22` (`10.50.0.0`–`10.50.3.255`) and `10.50.4.0/23` (`10.50.4.0`–`10.50.5.255`).
+- **`EX11` (`10.50.0.0 - 10.50.5.255` → `10.50.0.0/22 ` and `10.50.4.0/23`):** Six `/24` blocks cannot fit in a single power-of-two CIDR block, so the range splits into two maximal aligned blocks: `10.50.0.0/22` (`10.50.0.0`–`10.50.3.255`) and `10.50.4.0/23` (`10.50.4.0`–`10.50.5.255`).
 - **`EX15` (`10.20.0.0 0.0.3.255` → `10.20.0.0/22`):** The ACL wildcard mask `0.0.3.255` inverts to subnet mask `255.255.252.0` (22 leading `1` bits), which is `/22`.
 
 ### 3. `dr-app` needs 194 addresses at peak. Why is a `/24` not enough?
